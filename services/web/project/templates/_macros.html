@@ -1,0 +1,21 @@
+{% macro message_card(m, body) %}
+<article class="msg">
+  <header>
+    <span class="author">@{{ m.username }}</span>
+    <time>{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</time>
+  </header>
+  <p>{{ body }}</p>
+</article>
+{% endmacro %}
+
+{% macro pager(page, has_next, endpoint) %}
+<div class="pager">
+  {% if page > 1 %}
+    <a href="{{ url_for(endpoint, page=page-1, **kwargs) }}">&larr; Newer / previous</a>
+  {% endif %}
+  <span>Page {{ page }}</span>
+  {% if has_next %}
+    <a href="{{ url_for(endpoint, page=page+1, **kwargs) }}">Older / next &rarr;</a>
+  {% endif %}
+</div>
+{% endmacro %}

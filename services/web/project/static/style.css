@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f5f7f9; color: #14171a; }
+nav { display: flex; gap: 1rem; align-items: center; padding: .75rem 1.5rem; background: #fff; border-bottom: 1px solid #e1e8ed; }
+nav a { color: #1d6fa5; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .brand { font-weight: 700; font-size: 1.2rem; color: #14171a; }
+nav .spacer { flex: 1; }
+nav .who { color: #657786; }
+main { max-width: 640px; margin: 1.5rem auto; padding: 0 1rem; }
+.msg { background: #fff; border: 1px solid #e1e8ed; border-radius: 10px; padding: .75rem 1rem; margin-bottom: .75rem; }
+.msg header { display: flex; justify-content: space-between; color: #657786; font-size: .9rem; }
+.msg .author { font-weight: 600; color: #14171a; }
+.msg p { margin: .35rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { background: #ffe066; padding: 0 2px; border-radius: 3px; }
+form { display: flex; flex-direction: column; gap: .75rem; max-width: 400px; }
+form.searchbar { flex-direction: row; max-width: none; margin-bottom: 1rem; }
+form.searchbar input { flex: 1; }
+input, textarea { width: 100%; padding: .5rem; font: inherit; border: 1px solid #ccd6dd; border-radius: 6px; }
+label { display: flex; flex-direction: column; gap: .25rem; }
+button { padding: .5rem 1rem; font: inherit; border: 0; border-radius: 6px; background: #1d6fa5; color: #fff; cursor: pointer; }
+.error { color: #b00020; background: #fde7ea; padding: .5rem .75rem; border-radius: 6px; }
+.suggest { color: #657786; }
+.pager { display: flex; justify-content: space-between; align-items: center; margin: 1rem 0 2rem; }
+.empty { color: #657786; }

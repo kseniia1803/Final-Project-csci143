@@ -1,0 +1,16 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN useradd --create-home app
+WORKDIR /home/app/web
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+RUN chown -R app:app /home/app/web
+USER app
+
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "project:app"]

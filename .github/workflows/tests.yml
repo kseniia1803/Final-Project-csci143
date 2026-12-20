@@ -1,0 +1,58 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build containers
+        run: docker compose build
+
+      - name: Bring containers up
+        run: docker compose up -d --wait
+
+      - name: Load a small test dataset
+        run: docker compose exec -T web python load_data.py --users 1000 --messages 5000
+
+      - name: Test every route
+        run: bash tests/smoke_test.sh http://localhost:5000
+
+      - name: Show logs if anything failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Bring containers down
+        if: always()
+        run: docker compose down -v
+
+  prod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create env files from the examples
+        run: |
+          cp .env.prod.example .env.prod
+          cp .env.prod.db.example .env.prod.db
+
+      - name: Build containers
+        run: docker compose -f docker-compose.prod.yml build
+
+      - name: Bring containers up
+        run: docker compose -f docker-compose.prod.yml up -d --wait
+
+      - name: Test every route (through nginx)
+        run: bash tests/smoke_test.sh http://localhost:1337
+
+      - name: Show logs if anything failed
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs
+
+      - name: Bring containers down
+        if: always()
+        run: docker compose -f docker-compose.prod.yml down -v

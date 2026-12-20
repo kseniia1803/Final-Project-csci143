@@ -1,0 +1,6 @@
+.env.prod
+.env.prod.db
+__pycache__/
+*.pyc
+.venv/
+.env

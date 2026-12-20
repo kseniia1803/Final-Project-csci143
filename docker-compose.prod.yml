@@ -1,0 +1,37 @@
+services:
+  web:
+    build:
+      context: ./services/web
+      dockerfile: Dockerfile.prod
+    expose:
+      - 5000
+    env_file:
+      - ./.env.prod
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    build: ./services/postgres
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data/
+    env_file:
+      - ./.env.prod.db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  nginx:
+    build: ./services/nginx
+    ports:
+      - "${NGINX_PORT:-1337}:80"
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  postgres_data_prod:

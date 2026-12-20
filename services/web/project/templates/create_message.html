@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}New message · Chirp{% endblock %}
+{% block content %}
+<h1>New message</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('create_message') }}">
+  <label>What's happening?
+    <textarea name="message" rows="4" maxlength="1000" required autofocus></textarea>
+  </label>
+  <button type="submit">Post</button>
+</form>
+{% endblock %}
