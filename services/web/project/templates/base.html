@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Chirp{% endblock %}</title>
+  <title>{% block title %}Twitter Clone{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <nav>
-    <a class="brand" href="{{ url_for('root') }}">Chirp</a>
+    <a class="brand" href="{{ url_for('root') }}">Twitter Clone</a>
     <a href="{{ url_for('root') }}">Home</a>
     <a href="{{ url_for('search') }}">Search</a>
     {% if logged_in %}

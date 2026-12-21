@@ -1,8 +1,8 @@
-# Chirp
+# Twitter Clone (CSCI143 Final Project)
 
 [![tests](https://github.com/kseniia1803/Final-Project-csci143/actions/workflows/tests.yml/badge.svg)](https://github.com/kseniia1803/Final-Project-csci143/actions/workflows/tests.yml)
 
-Chirp is a small Twitter clone running on 3.9 million real tweets from New Year's Day 2020.
+A small Twitter clone running on 3.9 million real tweets from New Year's Day 2020.
 
 **What you can do:** browse the newest messages, create an account, log in and out, post, and search. Search results are ranked by relevance with matching words highlighted, and misspelled searches get a "Did you mean...?" suggestion.
 
