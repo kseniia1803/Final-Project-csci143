@@ -1,59 +1,25 @@
-# Twitter Clone (CSCI143 Final Project)
+# Chirp
 
 [![tests](https://github.com/kseniia1803/Final-Project-csci143/actions/workflows/tests.yml/badge.svg)](https://github.com/kseniia1803/Final-Project-csci143/actions/workflows/tests.yml)
 
-A database-backed Twitter clone built with Flask, PostgreSQL, Gunicorn, and Nginx, running in Docker. It is loaded with about 3.9 million real geotagged tweets from 1.1 million users, and every page loads in under a second.
+Chirp is a small Twitter clone running on 3.9 million real tweets from New Year's Day 2020.
 
-## Features
+**What you can do:** browse the newest messages, create an account, log in and out, post, and search. Search results are ranked by relevance with matching words highlighted, and misspelled searches get a "Did you mean...?" suggestion.
 
-| Route | Description |
-|---|---|
-| `/` | All messages, newest first, 20 per page with next/previous links |
-| `/login` | Log in; shows an error for a wrong username or password |
-| `/logout` | Logs out by deleting the session cookie |
-| `/create_account` | Sign up; rejects duplicate usernames and mismatched passwords |
-| `/create_message` | Post a new message (logged-in users only) |
-| `/search` | Full text search ranked by relevance, with highlighted matches, pagination, and spelling suggestions |
+**Built with:** Flask · PostgreSQL (RUM, pg_trgm) · Gunicorn · Nginx · Docker
 
-## Database
+## Setup
 
-`services/postgres/schema.sql` is loaded automatically the first time the database starts.
+1. `cp .env.example .env` and choose a project name and port.
+2. Start the database and app: `docker compose up -d --build`
+3. Load tweets (all loaded users have the password `password`):
+   `unzip -p /data/tweets/geoTwitter20-01-01.zip | docker compose exec -T web python load_tweets.py`
+4. Open `http://localhost:<port>`.
 
-| Table | Purpose | Key indexes |
-|---|---|---|
-| `users` | accounts and password hashes | `UNIQUE (username)` btree |
-| `messages` | tweets, with a generated `tsvector` column | btree on `(created_at, id_messages)`, RUM on `tsv` |
-| `words` | vocabulary used for spelling suggestions | GiST `gist_trgm_ops` (pg_trgm) |
+For production (Nginx + Gunicorn), create `.env.prod` and `.env.prod.db` from the `.example` files, then run the same steps with `docker compose -f docker-compose.prod.yml -p kseniia_prod`.
 
-- Home page: walks the `created_at` index backwards, so it never sorts the whole table.
-- Search: the RUM index returns matches already ordered by relevance (`tsv <=> query`).
-- Spelling: nearest-neighbor trigram lookup (`word <-> 'misspeled'`) on the GiST index.
-- All queries use bound parameters, so user input is never inserted directly into SQL.
+## Notes
 
-## Running it
-
-Copy `.env.example` to `.env` and choose a project name and ports.
-
-**Development** (Flask dev server + Postgres):
-
-    docker compose up -d --build
-
-**Production** (Nginx + Gunicorn + Postgres):
-
-    cp .env.prod.example .env.prod          # then set a real password and SECRET_KEY
-    cp .env.prod.db.example .env.prod.db    # same password as in .env.prod
-    docker compose -f docker-compose.prod.yml up -d --build
-
-The database is stored in a named Docker volume, so `docker compose down` keeps the data.
-
-## Loading data
-
-Stream any geoTwitter zip file into the loader:
-
-    unzip -p /data/tweets/geoTwitter20-01-01.zip | docker compose exec -T web python load_tweets.py
-
-The loader drops the RUM index, bulk-loads the tweets in batches with `COPY`, rebuilds the index once at the end, fills the `words` table, and runs `VACUUM ANALYZE`. Every loaded user's password is `password`.
-
-## Tests
-
-GitHub Actions builds both the development and production stacks, loads a sample of real tweets, and runs `tests/smoke_test.sh`. That script checks every route, including the error messages, posting, search highlighting, and login/logout.
+- The schema (`services/postgres/schema.sql`) loads automatically when the database is first created.
+- Data lives in a Docker volume. `down` keeps it; `down -v` deletes it.
+- GitHub Actions builds both stacks, loads sample tweets, and tests every page with `tests/smoke_test.sh`.
