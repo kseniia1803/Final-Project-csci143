@@ -16,8 +16,10 @@ jobs:
       - name: Bring containers up
         run: docker compose up -d --wait
 
-      - name: Load a small test dataset
-        run: docker compose exec -T web python load_data.py --users 1000 --messages 5000
+      - name: Load real tweets
+        run: |
+          curl -sSfL -o tweets.zip https://raw.githubusercontent.com/mikeizbicki/twitter_postgres_parallel/master/data/geoTwitter21-01-01.zip
+          unzip -p tweets.zip | docker compose exec -T web python load_tweets.py
 
       - name: Test every route
         run: bash tests/smoke_test.sh http://localhost:5000
@@ -45,6 +47,11 @@ jobs:
 
       - name: Bring containers up
         run: docker compose -f docker-compose.prod.yml up -d --wait
+
+      - name: Load real tweets
+        run: |
+          curl -sSfL -o tweets.zip https://raw.githubusercontent.com/mikeizbicki/twitter_postgres_parallel/master/data/geoTwitter21-01-01.zip
+          unzip -p tweets.zip | docker compose -f docker-compose.prod.yml exec -T web python load_tweets.py
 
       - name: Test every route (through nginx)
         run: bash tests/smoke_test.sh http://localhost:1337
