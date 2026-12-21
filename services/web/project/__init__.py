@@ -1,5 +1,6 @@
 import os
 import re
+from datetime import datetime
 
 import sqlalchemy
 from flask import Flask, redirect, render_template, request, session, url_for
@@ -39,20 +40,68 @@ def highlight(s):
     return Markup(safe.replace(HL_START, "<mark>").replace(HL_STOP, "</mark>"))
 
 
+def parse_cursor(name):
+    value = request.args.get(name, "")
+    ts, _, id_messages = value.rpartition("_")
+    try:
+        return {"ts": datetime.fromisoformat(ts), "id": int(id_messages)}
+    except ValueError:
+        return None
+
+
+def make_cursor(m):
+    return f"{m.created_at.isoformat()}_{m.id_messages}"
+
+
 @app.route("/")
 def root():
-    page = get_page()
+    before = parse_cursor("before")
+    after = None if before else parse_cursor("after")
     with engine.connect() as conn:
-        rows = conn.execute(text("""
-            SELECT m.id_messages, u.username, m.message, m.created_at
-            FROM messages m
-            JOIN users u USING (id_users)
-            ORDER BY m.created_at DESC, m.id_messages DESC
-            LIMIT :limit OFFSET :offset
-        """), {"limit": PAGE_SIZE + 1, "offset": (page - 1) * PAGE_SIZE}).fetchall()
+        if after:
+            rows = conn.execute(text("""
+                SELECT m.id_messages, u.username, m.message, m.created_at
+                FROM messages m
+                JOIN users u USING (id_users)
+                WHERE (m.created_at, m.id_messages) > (:ts, :id)
+                ORDER BY m.created_at, m.id_messages
+                LIMIT :limit
+            """), {**after, "limit": PAGE_SIZE + 1}).fetchall()
+            if not rows:
+                return redirect(url_for("root"))
+            has_newer = len(rows) > PAGE_SIZE
+            rows = list(reversed(rows[:PAGE_SIZE]))
+            has_older = True
+        elif before:
+            rows = conn.execute(text("""
+                SELECT m.id_messages, u.username, m.message, m.created_at
+                FROM messages m
+                JOIN users u USING (id_users)
+                WHERE (m.created_at, m.id_messages) < (:ts, :id)
+                ORDER BY m.created_at DESC, m.id_messages DESC
+                LIMIT :limit
+            """), {**before, "limit": PAGE_SIZE + 1}).fetchall()
+            has_older = len(rows) > PAGE_SIZE
+            rows = rows[:PAGE_SIZE]
+            has_newer = True
+        else:
+            rows = conn.execute(text("""
+                SELECT m.id_messages, u.username, m.message, m.created_at
+                FROM messages m
+                JOIN users u USING (id_users)
+                ORDER BY m.created_at DESC, m.id_messages DESC
+                LIMIT :limit
+            """), {"limit": PAGE_SIZE + 1}).fetchall()
+            has_older = len(rows) > PAGE_SIZE
+            rows = rows[:PAGE_SIZE]
+            has_newer = False
 
-    return render_template("root.html", messages=rows[:PAGE_SIZE],
-                           page=page, has_next=len(rows) > PAGE_SIZE)
+    return render_template(
+        "root.html",
+        messages=rows,
+        newer=make_cursor(rows[0]) if has_newer and rows else None,
+        older=make_cursor(rows[-1]) if has_older and rows else None,
+    )
 
 
 @app.route("/login", methods=["GET", "POST"])
