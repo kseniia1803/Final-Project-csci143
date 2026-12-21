@@ -13,6 +13,7 @@ services:
 
   db:
     build: ./services/postgres
+    shm_size: 1g
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     environment:
